@@ -1,0 +1,3 @@
+add_library(moa_common INTERFACE)
+target_include_directories(moa_common INTERFACE include)
+target_compile_features(moa_common INTERFACE cxx_std_20)
