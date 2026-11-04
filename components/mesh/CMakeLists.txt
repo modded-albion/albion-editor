@@ -1,0 +1,3 @@
+add_library(moa_mesh INTERFACE)
+target_include_directories(moa_mesh INTERFACE include)
+target_compile_features(moa_mesh INTERFACE cxx_std_20)
