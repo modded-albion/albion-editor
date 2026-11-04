@@ -1,0 +1,16 @@
+diff --git a/cmake/bimg/CMakeLists.txt b/cmake/bimg/CMakeLists.txt
+index 1c857c0..cc127cd 100644
+--- a/cmake/bimg/CMakeLists.txt
++++ b/cmake/bimg/CMakeLists.txt
+@@ -28,7 +28,10 @@ find_package(Stb REQUIRED)
+ 
+ include(bimg.cmake)
+ include(bimg_decode.cmake)
+-include(bimg_encode.cmake)
++# The encoder does not build for WebAssembly, and the browser build does not need it.
++if(NOT EMSCRIPTEN)
++	include(bimg_encode.cmake)
++endif()
+ 
+ if(BGFX_BUILD_TOOLS_TEXTURE)
+ 	include(texturec.cmake)

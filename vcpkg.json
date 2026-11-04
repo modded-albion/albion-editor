@@ -1,0 +1,57 @@
+{
+    "name": "albion-editor",
+    "version-string": "0.0.1-dev",
+    "dependencies": [
+        "sdl3",
+        {
+            "name": "imgui",
+            "features": [
+                "sdl3-binding",
+                "docking-experimental"
+            ]
+        },
+        "spdlog",
+        "glm",
+        "entt",
+        "cxxopts",
+        "nlohmann-json",
+        "lz4",
+        {
+            "name": "fastgltf",
+            "platform": "!emscripten"
+        },
+        {
+            "name": "stb",
+            "platform": "!emscripten",
+            "$reason": "PNG files for the images of glTF exports."
+        },
+        {
+            "name": "bgfx",
+            "default-features": false,
+            "features": [
+                "tools",
+                "multithreaded"
+            ],
+            "host": true,
+            "$reason": "shaderc runs on the host."
+        },
+        {
+            "name": "bgfx",
+            "default-features": false,
+            "features": [
+                "multithreaded"
+            ],
+            "platform": "!emscripten"
+        },
+        {
+            "name": "bgfx",
+            "default-features": false,
+            "platform": "emscripten",
+            "$reason": "WebGL: bgfx has no render thread in the browser."
+        },
+        {
+            "name": "gtest",
+            "platform": "!emscripten"
+        }
+    ]
+}
