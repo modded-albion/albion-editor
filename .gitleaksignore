@@ -1,0 +1,3 @@
+# gitleaks false positives. Each line is the fingerprint of one finding.
+# RegionLayer.cpp: the start value of the FNV-1a hash, not a key.
+a334076a66a8c2910a6ac881a1efef2bf7175724:apps/moa_editor/RegionLayer.cpp:generic-api-key:212
