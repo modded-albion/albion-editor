@@ -277,7 +277,6 @@ TEST(MaParserRealData, EveryFlowScriptReadsAndWritesBack)
 		}
 		size_t errors = 0;
 		size_t warnings = 0;
-		size_t liveErrors = 0; // errors in the scripts of the folder that the game runs
 		size_t sections = 0;
 		for (const auto& entry : std::filesystem::recursive_directory_iterator(folder))
 		{
@@ -292,11 +291,6 @@ TEST(MaParserRealData, EveryFlowScriptReadsAndWritesBack)
 			ASSERT_TRUE(written);
 			EXPECT_EQ(*written, text) << entry.path();
 			errors += Count(script, Severity::Error);
-			if (entry.path().parent_path().parent_path().filename() == "flows" ||
-			    entry.path().parent_path().filename() == "flows")
-			{
-				liveErrors += Count(script, Severity::Error);
-			}
 			warnings += Count(script, Severity::Warning);
 			sections += script.sections.size();
 			++scripts;
