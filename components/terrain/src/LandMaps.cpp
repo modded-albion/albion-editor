@@ -16,7 +16,6 @@ namespace
 {
 constexpr float k_MaxSample = 32766.0f;
 constexpr size_t k_Bc1BlockSize = 8;
-constexpr uint8_t k_EdgeValue = 255;
 
 [[nodiscard]] size_t Index(int32_t column, int32_t row, int32_t side)
 {

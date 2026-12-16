@@ -46,7 +46,8 @@ target_link_libraries(moa_editor PRIVATE moa_engine unityfs cxxopts::cxxopts)
 moa_set_warnings(moa_editor)
 moa_precompile_headers(moa_editor ${MOA_PCH_ENGINE})
 
-if (WIN32)
+# A static triplet builds no DLLs, and the copy refuses an empty list.
+if (WIN32 AND NOT VCPKG_TARGET_TRIPLET MATCHES "-static")
   # Put the DLLs that vcpkg built next to the program.
   add_custom_command(
     TARGET moa_editor

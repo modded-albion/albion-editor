@@ -196,6 +196,7 @@ Result<LoadedMap> LoadFromGameData(resources::ResourcesInterface& resources, res
 	return loaded;
 }
 
+#if defined(__EMSCRIPTEN__)
 /// Remove the game data and everything that the caches read from it.
 void ForgetGameData(resources::ResourcesInterface& resources)
 {
@@ -228,6 +229,7 @@ void ForgetGameData(resources::ResourcesInterface& resources)
 	resources.GetTextAssets().erase(ids::k_StartMap.value());
 	resources.GetGameData().erase(ids::k_GameData.value());
 }
+#endif
 } // namespace
 
 Result<LoadedMap> LoadStartMap(resources::ResourcesInterface& resources, const std::filesystem::path& dataFile,

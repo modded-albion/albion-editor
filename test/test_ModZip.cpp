@@ -311,7 +311,7 @@ TEST(ModInfo, ParsesAndWritesTheFile)
 TEST(ModInfo, RefusesBadFiles)
 {
 	const std::string guid = std::string("[\"") + k_Build + "\"]";
-	const auto make = [&guid](std::string_view id, std::string_view guids, std::string_view contents, std::string_view extra) {
+	const auto make = [](std::string_view id, std::string_view guids, std::string_view contents, std::string_view extra) {
 		return std::format(R"({{"format": 1, "id": "{}", "name": "N", "version": "1", "buildGuids": {}, "contents": {}{}}})",
 		                   id, guids, contents, extra);
 	};

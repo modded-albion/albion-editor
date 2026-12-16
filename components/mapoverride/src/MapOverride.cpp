@@ -229,19 +229,6 @@ template <typename T>
 	}
 	return normal;
 }
-
-[[nodiscard]] Result<std::vector<std::byte>> ReadFile(const std::filesystem::path& path)
-{
-	std::ifstream stream(path, std::ios::binary);
-	if (!stream)
-	{
-		return MakeError("{} does not open", path.string());
-	}
-	std::vector<char> data((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
-	std::vector<std::byte> bytes(data.size());
-	std::memcpy(bytes.data(), data.data(), data.size());
-	return bytes;
-}
 } // namespace
 
 std::string_view ItemKindName(ItemKind kind)
