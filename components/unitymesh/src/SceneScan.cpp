@@ -31,11 +31,6 @@ constexpr size_t k_MaxLodLevels = 8;
 constexpr size_t k_MaxLodRenderers = 4096;
 constexpr size_t k_MaxDepth = 256;
 
-[[nodiscard]] constexpr int32_t ToInt(ClassId id)
-{
-	return static_cast<int32_t>(id);
-}
-
 [[nodiscard]] glm::mat4 LocalMatrix(const unityfs::Transform& transform)
 {
 	const glm::quat rotation(transform.rotation[3], transform.rotation[0], transform.rotation[1], transform.rotation[2]);
