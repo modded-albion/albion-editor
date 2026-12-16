@@ -66,7 +66,8 @@ target_sources(
 target_link_libraries(moa_tests PRIVATE moa_mod_objects)
 moa_set_warnings(moa_tests)
 moa_precompile_headers(moa_tests ${MOA_PCH_TESTS})
-if (WIN32)
+# A static triplet builds no DLLs, and the copy refuses an empty list.
+if (WIN32 AND NOT VCPKG_TARGET_TRIPLET MATCHES "-static")
   add_custom_command(
     TARGET moa_tests
     POST_BUILD

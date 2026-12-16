@@ -47,6 +47,26 @@ function (_moa_shader_profiles out)
   set(${out} "${profiles}" PARENT_SCOPE)
 endfunction ()
 
+# On a Linux host that builds for Windows, copy the Windows shaderc of the vcpkg feature windows-shaderc and the HLSL
+# compiler of the Windows SDK into one folder of the build. Give an empty value on other hosts.
+function (_moa_windows_shaderc out)
+  set(${out} "" PARENT_SCOPE)
+  if (NOT (WIN32 AND CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CROSSCOMPILING_EMULATOR))
+    return()
+  endif ()
+  set(shaderc "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/bgfx/shaderc.exe")
+  file(GLOB compilers "${MOA_WINSYSROOT}/Windows Kits/10/bin/*/x64/d3dcompiler_47.dll")
+  if (NOT EXISTS "${shaderc}" OR NOT compilers)
+    message(FATAL_ERROR "The Direct3D shaders need ${shaderc} (vcpkg feature windows-shaderc) and d3dcompiler_47.dll of "
+                        "the Windows SDK in MOA_WINSYSROOT.")
+  endif ()
+  list(SORT compilers)
+  list(GET compilers -1 compiler)
+  set(folder "${CMAKE_BINARY_DIR}/windows-shaderc")
+  file(COPY "${shaderc}" "${compiler}" DESTINATION "${folder}")
+  set(${out} "${folder}/shaderc.exe" PARENT_SCOPE)
+endfunction ()
+
 function (moa_compile_shaders)
   cmake_parse_arguments(ARGS "" "TYPE;VARYING_DEF;OUTPUT_DIR;OUT_FILES_VAR" "SHADERS;INCLUDE_DIRS" ${ARGN})
   if (ARGS_TYPE STREQUAL "VERTEX")
@@ -66,6 +86,13 @@ function (moa_compile_shaders)
   get_filename_component(varying "${ARGS_VARYING_DEF}" ABSOLUTE)
 
   _moa_shader_profiles(profiles)
+  _moa_windows_shaderc(windows_shaderc)
+  # With the feature windows-shaderc, the target bgfx::shaderc is the Windows program. The other renderers use the
+  # shaderc of the host.
+  set(shaderc bgfx::shaderc)
+  if (windows_shaderc)
+    set(shaderc "${VCPKG_INSTALLED_DIR}/${VCPKG_HOST_TRIPLET}/tools/bgfx/shaderc")
+  endif ()
   set(outputs "")
   foreach (shader ${ARGS_SHADERS})
     get_filename_component(source "${shader}" ABSOLUTE)
@@ -78,15 +105,35 @@ function (moa_compile_shaders)
       list(GET fields 2 suffix)
       list(GET fields 3 platform)
       set(output "${ARGS_OUTPUT_DIR}/${folder}/${file_name}.bin.h")
+      if (folder STREQUAL "dx11" AND windows_shaderc)
+        # The shaderc of Linux has no HLSL compiler. Wine runs the Windows shaderc, which uses the compiler of the
+        # Windows SDK. The depfile has the paths as the command gives them, so Ninja can read it.
+        add_custom_command(
+          OUTPUT "${output}"
+          COMMAND ${CMAKE_COMMAND} -E make_directory "${ARGS_OUTPUT_DIR}/${folder}"
+          COMMAND
+            ${CMAKE_COMMAND} -E env WINEDLLOVERRIDES=d3dcompiler_47=n ${CMAKE_CROSSCOMPILING_EMULATOR} "${windows_shaderc}"
+            -f "${source}" -o "${output}" --type ${type} --platform ${platform} -p ${profile} --varyingdef "${varying}"
+            ${includes} --bin2c ${base_name}_${suffix} --depends --Werror "$<IF:$<CONFIG:Debug>,-O;0;--debug,-O;3>"
+          MAIN_DEPENDENCY "${source}"
+          DEPENDS "${varying}" "${windows_shaderc}"
+          DEPFILE "${output}.d"
+          COMMAND_EXPAND_LISTS
+          COMMENT "Compile the shader ${file_name} for ${folder} with Wine"
+          VERBATIM
+        )
+        list(APPEND outputs "${output}")
+        continue()
+      endif ()
       add_custom_command(
         OUTPUT "${output}"
         COMMAND ${CMAKE_COMMAND} -E make_directory "${ARGS_OUTPUT_DIR}/${folder}"
         COMMAND
-          bgfx::shaderc -f "${source}" -o "${output}" --type ${type} --platform ${platform} -p ${profile} --varyingdef
+          ${shaderc} -f "${source}" -o "${output}" --type ${type} --platform ${platform} -p ${profile} --varyingdef
           "${varying}" ${includes} --bin2c ${base_name}_${suffix} --depends --Werror
           "$<IF:$<CONFIG:Debug>,-O;0;--debug,-O;3>"
         MAIN_DEPENDENCY "${source}"
-        DEPENDS "${varying}" bgfx::shaderc
+        DEPENDS "${varying}" ${shaderc}
         DEPFILE "${output}.d"
         COMMAND_EXPAND_LISTS
         COMMENT "Compile the shader ${file_name} for ${folder}"
