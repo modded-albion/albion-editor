@@ -22,7 +22,6 @@ namespace moa::unityfs
 namespace
 {
 constexpr std::string_view k_Signature = "UnityFS";
-constexpr size_t k_BlocksInfoHashSize = 16;
 constexpr size_t k_EncodeBatch = 128; // Blocks that the threads compress together.
 
 /// One part of the new data stream.

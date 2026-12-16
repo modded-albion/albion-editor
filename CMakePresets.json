@@ -65,6 +65,47 @@
         "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
         "VCPKG_OVERLAY_PORTS": "${sourceDir}/vcpkg-overlays/wasm"
       }
+    },
+    {
+      "name": "template-linux",
+      "hidden": true,
+      "inherits": "template-vcpkg",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "environment": {
+        "MOA_LLVM_ROOT": "$env{HOME}/tools/llvm-23.1.7",
+        "MOA_WINSYSROOT": "$env{HOME}/tools/msvc-14.51.36231",
+        "VCPKG_DEFAULT_BINARY_CACHE": "/mnt/dev_1/masters_of_albion/cache/vcpkg-archives",
+        "VCPKG_DOWNLOADS": "/mnt/dev_1/masters_of_albion/cache/vcpkg-downloads",
+        "VCPKG_DISABLE_METRICS": "1"
+      },
+      "cacheVariables": {
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/cmake/linux/ClangClWindows.cmake",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/linux/triplets",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static-llvm",
+        "VCPKG_HOST_TRIPLET": "x64-linux",
+        "VCPKG_MANIFEST_FEATURES": "windows-shaderc"
+      }
+    },
+    {
+      "name": "linux-debug",
+      "displayName": "Windows x64 Debug, built on Linux",
+      "inherits": "template-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "linux-release",
+      "displayName": "Windows x64 RelWithDebInfo, built on Linux",
+      "inherits": "template-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
     }
   ],
   "buildPresets": [
@@ -79,6 +120,14 @@
     {
       "name": "wasm-release",
       "configurePreset": "wasm-release"
+    },
+    {
+      "name": "linux-debug",
+      "configurePreset": "linux-debug"
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release"
     }
   ],
   "testPresets": [
@@ -92,6 +141,20 @@
     {
       "name": "x64-release",
       "configurePreset": "x64-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-debug",
+      "configurePreset": "linux-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release",
       "output": {
         "outputOnFailure": true
       }

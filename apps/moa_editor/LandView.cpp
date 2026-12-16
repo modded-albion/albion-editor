@@ -104,7 +104,6 @@ constexpr uint32_t k_SelectedPathColour = 0xffffffff;
 constexpr float k_PathLift = 0.35f;
 /// The lines of the paths on the land are this long at most, so that they follow the land.
 constexpr float k_PathStep = 4.0f;
-constexpr float k_PathWidth = 3.0f;
 constexpr float k_SelectedPathWidth = 5.0f;
 /// The ribbon of a path on the land: its height over the land, its smallest width, and its alpha (0xAA000000).
 constexpr float k_RibbonLift = 0.15f;
@@ -139,15 +138,6 @@ constexpr float k_RayLength = 20000.0f;
 		}
 		return heights->HeightAt(x, z);
 	};
-}
-
-[[nodiscard]] ImU32 Brighter(ImU32 colour)
-{
-	const auto channel = [colour](int shift) {
-		const auto value = static_cast<int>((colour >> shift) & 0xff);
-		return static_cast<ImU32>(std::min(255, value + (255 - value) / 2)) << shift;
-	};
-	return channel(0) | channel(8) | channel(16) | (colour & 0xff000000u);
 }
 
 void SetTarget(ScriptTargets* targets, const std::string& name, glm::vec2 point)
@@ -501,7 +491,8 @@ void LandView::CollectScenery(resources::ResourcesInterface& resources, const gl
 	                                      .homogeneousDepth = bgfx::getCaps()->homogeneousDepth,
 	                                      .lodBias = 1.0f,
 	                                      .minimumScreenHeight = k_SceneryMinimumScreenHeight};
-	_sceneryCuller.Collect(scenery, [&system](uint32_t model) { return system.SceneryModel(model); }, camera, _sceneryVisible);
+	_sceneryCuller.Collect(
+	    scenery, [&system](uint32_t model) { return system.SceneryModel(model); }, camera, _sceneryVisible);
 	for (const auto index : _sceneryVisible)
 	{
 		const auto& instance = scenery.instances[index];

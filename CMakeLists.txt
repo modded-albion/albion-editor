@@ -12,6 +12,10 @@ project(
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if (VCPKG_TARGET_TRIPLET MATCHES "-static")
+  # The libraries of a static triplet use the static C runtime, so the code of the project must use it too.
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif ()
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 if (EMSCRIPTEN)
