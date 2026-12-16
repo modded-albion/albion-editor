@@ -1,0 +1,8 @@
+# Keep the pinned action SHAs up to date. Dependabot opens a pull request for each new version.
+# The vcpkg submodule is not here: it must stay at VCPKG_COMMIT of modded-albion/common (ci/pins.sh).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
