@@ -52,6 +52,18 @@ Optional caches:
 
 Put local settings in a `CMakeUserPresets.json` (git ignores it).
 
+## Build and test on Linux
+
+The result is the same Windows program, with the static C runtime. The compiler is clang-cl, and Wine runs the tests.
+The README of `common` lists the tools that the build needs.
+
+```
+tools/preset.sh linux-release all
+```
+
+The shaderc of Linux has no HLSL compiler. For the Direct3D shaders, the vcpkg feature `windows-shaderc` builds the
+Windows shaderc, and Wine runs it with `d3dcompiler_47.dll` of the Windows SDK in `MOA_WINSYSROOT`.
+
 ## Run
 
 ```bat

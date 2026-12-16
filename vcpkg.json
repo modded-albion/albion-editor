@@ -53,5 +53,21 @@
             "name": "gtest",
             "platform": "!emscripten"
         }
-    ]
+    ],
+    "features": {
+        "windows-shaderc": {
+            "description": "A Windows shaderc for the Direct3D shaders of a build on Linux. Wine runs it with the HLSL compiler of the Windows SDK.",
+            "dependencies": [
+                {
+                    "name": "bgfx",
+                    "default-features": false,
+                    "features": [
+                        "tools",
+                        "multithreaded"
+                    ],
+                    "platform": "windows"
+                }
+            ]
+        }
+    }
 }
